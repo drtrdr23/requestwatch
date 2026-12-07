@@ -18,7 +18,18 @@ Settings and nudge history are kept in `/mnt/user/appdata/requestwatch/data`, so
 
 - Manual: Docker tab → **Check for Updates** → **apply update** on requestwatch.
 - Automatic: install **Auto Update Applications** from the Apps tab and turn it on for requestwatch.
-- The version (short commit id) is shown at the top of the page, so you can see an update landed.
+- The version number (for example `v1.1.0`) is shown at the top of the page, so you can see an update landed.
+
+### Going back to an older version
+
+Every version is kept as its own image, for example `ghcr.io/drtrdr23/requestwatch:1.0.0`. Two ways to go back:
+
+- On GitHub: **Actions** → **Roll back to a version** → **Run workflow**, type the version (e.g. `1.0.0`).
+  Then on Unraid: Docker tab → **Check for Updates** → **apply update**.
+- On Unraid only: edit the container and change the Repository from `:latest` to the version you want,
+  e.g. `ghcr.io/drtrdr23/requestwatch:1.0.0`. It stays on that version until you change it back.
+
+Your settings and nudge history are not touched either way.
 
 ### Build it yourself instead
 
