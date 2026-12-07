@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>requestwatch</Name>
+  <Repository>ghcr.io/drtrdr23/requestwatch:latest</Repository>
+  <Registry>https://github.com/drtrdr23/requestwatch/pkgs/container/requestwatch</Registry>
+  <Project>https://github.com/drtrdr23/requestwatch</Project>
+  <Support>https://github.com/drtrdr23/requestwatch/issues</Support>
+  <Network>proxynet</Network>
+  <Privileged>false</Privileged>
+  <Overview>Shows what each person requested in Seerr and whether they (or anyone) actually watched it, using Tautulli history.</Overview>
+  <Category>MediaApp:Other Tools:</Category>
+  <WebUI>http://[IP]:[PORT:5060]/</WebUI>
+  <Icon>https://raw.githubusercontent.com/walkxcode/dashboard-icons/main/png/tautulli.png</Icon>
+  <Config Name="WebUI Port" Target="5060" Default="5065" Mode="tcp" Description="Web UI port" Type="Port" Display="always" Required="true" Mask="false">5065</Config>
+  <Config Name="Data folder" Target="/app/data" Default="/mnt/user/appdata/requestwatch/data" Mode="rw" Description="Where settings and nudge history are saved" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/requestwatch/data</Config>
+  <Config Name="Seerr URL" Target="SEERR_URL" Default="http://seerr:5055" Description="Use the container name if on proxynet" Type="Variable" Display="always" Required="true" Mask="false">http://seerr:5055</Config>
+  <Config Name="Seerr API Key" Target="SEERR_API_KEY" Default="" Description="Seerr &gt; Settings &gt; General &gt; API Key" Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Tautulli URL" Target="TAUTULLI_URL" Default="http://tautulli:8181" Description="Use the container name if on proxynet" Type="Variable" Display="always" Required="true" Mask="false">http://tautulli:8181</Config>
+  <Config Name="Tautulli API Key" Target="TAUTULLI_API_KEY" Default="" Description="Tautulli &gt; Settings &gt; Web Interface &gt; API Key" Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Watched percent" Target="WATCHED_PERCENT" Default="85" Description="Progress % that counts as watched" Type="Variable" Display="advanced" Required="false" Mask="false">85</Config>
+  <Config Name="Refresh minutes" Target="REFRESH_MINUTES" Default="30" Description="How often to re-pull data" Type="Variable" Display="advanced" Required="false" Mask="false">30</Config>
+  <Config Name="Page password" Target="APP_PASSWORD" Default="" Description="Password to open RequestWatch. Leave empty for no login." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Radarr URL" Target="RADARR_URL" Default="http://radarr:7878" Description="Optional, for file sizes. READ-ONLY: RequestWatch never deletes anything." Type="Variable" Display="always" Required="false" Mask="false">http://radarr:7878</Config>
+  <Config Name="Radarr API Key" Target="RADARR_API_KEY" Default="" Description="Radarr &gt; Settings &gt; General &gt; API Key" Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Sonarr URL" Target="SONARR_URL" Default="http://sonarr:8989" Description="Optional, for file sizes. READ-ONLY: RequestWatch never deletes anything." Type="Variable" Display="always" Required="false" Mask="false">http://sonarr:8989</Config>
+  <Config Name="Sonarr API Key" Target="SONARR_API_KEY" Default="" Description="Sonarr &gt; Settings &gt; General &gt; API Key" Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Cleanup after days" Target="CLEANUP_AFTER_DAYS" Default="60" Description="Unwatched by anyone this many days after it was ready = cleanup candidate" Type="Variable" Display="always" Required="false" Mask="false">60</Config>
+  <Config Name="Last call days" Target="LAST_CALL_DAYS" Default="7" Description="Days of warning given in a last-call email" Type="Variable" Display="always" Required="false" Mask="false">7</Config>
+  <Config Name="Email nudges enabled" Target="NUDGE_ENABLED" Default="false" Description="true to turn on reminder emails" Type="Variable" Display="always" Required="false" Mask="false">false</Config>
+  <Config Name="Practice mode (send nothing)" Target="NUDGE_DRY_RUN" Default="true" Description="true = only show who WOULD be emailed. Set false to really send." Type="Variable" Display="always" Required="false" Mask="false">true</Config>
+  <Config Name="Nudge after days" Target="NUDGE_AFTER_DAYS" Default="14" Description="Days ready and unwatched before nudging" Type="Variable" Display="always" Required="false" Mask="false">14</Config>
+  <Config Name="Send hour" Target="NUDGE_HOUR" Default="18" Description="Hour (0-23, your time) to send emails" Type="Variable" Display="always" Required="false" Mask="false">18</Config>
+  <Config Name="Never nudge" Target="NUDGE_SKIP" Default="" Description="Comma-separated names/emails to never email (e.g. yourself)" Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="From name" Target="NUDGE_FROM_NAME" Default="Plex Server" Description="Sender name in the email" Type="Variable" Display="always" Required="false" Mask="false">Plex Server</Config>
+  <Config Name="Sign-off line" Target="NUDGE_SIGNOFF" Default="Watch them or let me know if I can delete them!" Type="Variable" Display="advanced" Required="false" Mask="false">Watch them or let me know if I can delete them!</Config>
+  <Config Name="SMTP host" Target="SMTP_HOST" Default="" Description="e.g. smtp.gmail.com. Leave empty to reuse Seerr's email settings." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="SMTP port" Target="SMTP_PORT" Default="587" Type="Variable" Display="always" Required="false" Mask="false">587</Config>
+  <Config Name="SMTP user" Target="SMTP_USER" Default="" Description="e.g. yourname@gmail.com" Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="SMTP password" Target="SMTP_PASS" Default="" Description="For Gmail use an App Password, not your normal password" Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Reminder repeat days" Target="NUDGE_REPEAT_DAYS" Default="14" Type="Variable" Display="advanced" Required="false" Mask="false">14</Config>
+  <Config Name="Max nudges per title" Target="NUDGE_MAX" Default="2" Type="Variable" Display="advanced" Required="false" Mask="false">2</Config>
+  <Config Name="Max one email per person every N days" Target="NUDGE_EVERY_DAYS" Default="7" Type="Variable" Display="advanced" Required="false" Mask="false">7</Config>
+  <Config Name="PYTHONUNBUFFERED" Target="PYTHONUNBUFFERED" Default="1" Type="Variable" Display="advanced-hide" Required="false" Mask="false">1</Config>
+</Container>

@@ -1,0 +1,40 @@
+services:
+  requestwatch:
+    image: ghcr.io/drtrdr23/requestwatch:latest
+    container_name: requestwatch
+    restart: unless-stopped
+    ports:
+      - "5065:5060"
+    environment:
+      SEERR_URL: http://seerr:5055
+      SEERR_API_KEY: your-seerr-api-key
+      TAUTULLI_URL: http://tautulli:8181
+      TAUTULLI_API_KEY: your-tautulli-api-key
+      WATCHED_PERCENT: "85"
+      REFRESH_MINUTES: "30"
+      TZ: America/New_York
+      APP_PASSWORD: ""            # set to require a login
+      # Optional, read-only, for file sizes (never deletes anything)
+      RADARR_URL: http://radarr:7878
+      RADARR_API_KEY: ""
+      SONARR_URL: http://sonarr:8989
+      SONARR_API_KEY: ""
+      CLEANUP_AFTER_DAYS: "60"
+      LAST_CALL_DAYS: "7"
+      # Email nudges
+      NUDGE_ENABLED: "false"
+      NUDGE_DRY_RUN: "true"       # set "false" to really send
+      NUDGE_AFTER_DAYS: "14"
+      NUDGE_HOUR: "18"
+      NUDGE_SKIP: ""              # e.g. "Me"
+      SMTP_HOST: ""               # empty = reuse Seerr's email settings
+      SMTP_PORT: "587"
+      SMTP_USER: ""
+      SMTP_PASS: ""
+    volumes:
+      - ./data:/app/data
+    networks: [proxynet]
+
+networks:
+  proxynet:
+    external: true
