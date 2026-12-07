@@ -87,4 +87,4 @@ The page password (`APP_PASSWORD`) can only be changed in the container settings
 | `REFRESH_MINUTES` | `30` | auto-refresh interval (button refreshes now) |
 | `PORT` | `5060` | port inside the container (mapped to 5065 on the server) |
 
-There's no login on the page, so keep it on your LAN or put it behind your reverse proxy with auth.
+If you leave `APP_PASSWORD` empty there is no login, so keep the page on your LAN or put it behind your reverse proxy with auth.
