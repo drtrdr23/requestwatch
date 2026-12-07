@@ -124,6 +124,36 @@ SETTINGS_SCHEMA = [
     ("SONARR_URL", "url", "Sonarr URL (read-only, for sizes)", "Connections", None),
     ("SONARR_API_KEY", "secret", "Sonarr API key", "Connections", None),
 ]
+# Friendlier names and help text for the settings page: key -> (label, description)
+SETTINGS_HELP = {
+    "WATCHED_PERCENT": ("Watched Threshold (%)", "How much of a movie or episode has to be played to count as watched"),
+    "REFRESH_MINUTES": ("Refresh Interval", "Minutes between re-checking Seerr and Tautulli"),
+    "NUDGE_ENABLED": ("Enable Email Nudges", "Turns on the Nudge and Last call buttons"),
+    "NUDGE_DRY_RUN": ("Practice Mode", "Don't send automatic emails. The buttons still send."),
+    "NUDGE_AFTER_DAYS": ("Nudge After", "Days a title must be ready and unwatched before a nudge"),
+    "NUDGE_REPEAT_DAYS": ("Reminder Gap", "Days to wait before a second reminder"),
+    "NUDGE_MAX": ("Max Nudges per Title", "How many times one title can be nudged"),
+    "NUDGE_EVERY_DAYS": ("Email Frequency Limit", "At most one email per person every this many days"),
+    "NUDGE_HOUR": ("Send Hour", "Hour of the day (0-23) that automatic emails go out"),
+    "NUDGE_SKIP_TEXT": ("Never Email", "Names or emails to skip, separated by commas"),
+    "NUDGE_FROM_NAME": ("Sender Name", "Name people see the email is from"),
+    "NUDGE_SIGNOFF": ("Sign-off Line", "Last line of nudge emails"),
+    "CLEANUP_AFTER_DAYS": ("Cleanup After", "Days nobody has watched a title before it becomes a cleanup candidate"),
+    "LAST_CALL_DAYS": ("Last Call Length", "Days people get to watch after a last-call email"),
+    "SMTP_HOST": ("SMTP Host", "Leave empty to use Seerr's email settings"),
+    "SMTP_PORT": ("SMTP Port", ""),
+    "SMTP_USER": ("SMTP Username", "Usually your email address"),
+    "SMTP_PASS": ("SMTP Password", "For Gmail use an App Password, not your normal password"),
+    "SMTP_FROM": ("Sender Address", "Leave empty to use the username"),
+    "SEERR_URL": ("Seerr URL", "Use the container name if on the same Docker network"),
+    "SEERR_API_KEY": ("Seerr API Key", "Seerr > Settings > General > API Key"),
+    "TAUTULLI_URL": ("Tautulli URL", "Use the container name if on the same Docker network"),
+    "TAUTULLI_API_KEY": ("Tautulli API Key", "Tautulli > Settings > Web Interface > API Key"),
+    "RADARR_URL": ("Radarr URL", "Optional and read-only, used for file sizes"),
+    "RADARR_API_KEY": ("Radarr API Key", "Radarr > Settings > General > API Key"),
+    "SONARR_URL": ("Sonarr URL", "Optional and read-only, used for file sizes"),
+    "SONARR_API_KEY": ("Sonarr API Key", "Sonarr > Settings > General > API Key"),
+}
 SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
 SETTINGS_DEFAULTS = {k: globals()[k] for k, *_ in SETTINGS_SCHEMA}  # from container variables
 SETTINGS_LOCK = threading.Lock()
@@ -170,7 +200,8 @@ def settings_view():
     out = []
     for key, typ, label, section, extra in SETTINGS_SCHEMA:
         cur = globals()[key]
-        item = {"key": key, "type": typ, "label": label, "section": section,
+        label, desc = SETTINGS_HELP.get(key, (label, ""))
+        item = {"key": key, "type": typ, "label": label, "desc": desc, "section": section,
                 "overridden": key in saved, "min": extra[0] if extra else None, "max": extra[1] if extra else None}
         if typ == "secret":
             item["is_set"] = bool(cur)
@@ -772,21 +803,27 @@ h2.sec{font-size:20px;font-weight:700;margin:24px 0 12px;display:flex;align-item
 .nb.lc{border-color:#f59e0b80;background:#f59e0b1f;color:#fcd34d}.nb.lc:hover{background:var(--warn);border-color:var(--warn);color:#111}
 .sum{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px}
 .sum b{color:var(--warn)}header button{white-space:nowrap}
-#sp{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:none;overflow:auto;padding:24px 12px}
-#sp.on{display:block}.sbox{max-width:640px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.shead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
-.shead h2{flex:1;margin:0;font-size:18px}.sbody{padding:6px 16px 16px}
-.sbody h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#a5b4fc;margin:18px 0 8px}
-.f{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
-.f label{display:block;font-size:14px;margin-bottom:6px}.f input[type=text],.f input[type=number],.f input[type=password]{width:100%;box-sizing:border-box;background:var(--bg)}
-.f .h{font-size:12px;color:var(--dim);margin-top:5px}.f .h a{color:#a5b4fc;cursor:pointer;margin-left:6px}.f .e{color:#fca5a5;font-size:12px;margin-top:5px}
-.f.b{display:flex;align-items:center;gap:12px}.f.b label{flex:1;margin:0}
-.f.b label.sw,.sw{position:relative;display:block;width:46px;height:26px;flex:0 0 46px;margin:0}.sw input{opacity:0;width:0;height:0}
-.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.15s;cursor:pointer}
-.sw span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
-.sw input:checked+span{background:var(--acc)}.sw input:checked+span:before{transform:translateX(20px)}
-.sfoot{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
-.sfoot .pri,.sfoot .pri:hover{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;padding:8px 18px}
+#sp{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,rgba(99,102,241,.16),rgba(17,24,39,0) 360px),var(--bg);display:none;overflow:auto}
+#sp.on{display:block}.sbox{max-width:1100px;margin:0 auto;padding:0 28px}
+.stop{display:flex;align-items:flex-end;gap:14px;border-bottom:1px solid var(--line);padding-top:18px}
+.stabs{display:flex;gap:30px;flex:1;overflow-x:auto;scrollbar-width:none}
+.stab,.stab:hover{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:12px 1px;font-size:14px;font-weight:500;color:var(--dim);white-space:nowrap}
+.stab:hover{color:var(--text);border-bottom-color:#6b7280}.stab.on,.stab.on:hover{color:#818cf8;border-bottom-color:#6366f1}.stab:focus-visible{outline-offset:-2px}
+#sx{margin-bottom:8px;white-space:nowrap}
+.ssec{display:none;padding:30px 0 6px}.ssec.on{display:block}
+.ssec h3{font-size:24px;font-weight:700;margin:0}.ssec>p{color:var(--dim);font-size:14px;margin:4px 0 20px}
+.f{display:grid;grid-template-columns:minmax(200px,300px) minmax(0,460px);gap:6px 28px;align-items:start;padding:11px 0}
+.f .l label{display:block;font-size:14px;font-weight:600;color:#e5e7eb;padding-top:9px}.f.b .l label{padding-top:3px}
+.f .l small{display:block;font-size:13px;line-height:1.35;color:var(--dim);margin-top:2px}
+.f input[type=text],.f input[type=number],.f input[type=password]{width:100%;background:#374151;border-color:#6b7280;border-radius:6px;padding:9px 12px}
+.f input[type=number]{max-width:130px}.f input::placeholder{color:#9ca3af}
+.f input[type=checkbox]{appearance:none;-webkit-appearance:none;width:24px;height:24px;border-radius:6px;background:#fff;border:0;padding:0;margin:3px 0 0;cursor:pointer;display:grid;place-content:center}
+.f input[type=checkbox]:checked{background:var(--acc)}
+.f input[type=checkbox]:checked:after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.f .h{font-size:12px;color:var(--dim);margin-top:6px}.f .h a{color:#a5b4fc;cursor:pointer;margin-left:6px}.f .e{color:#fca5a5;font-size:12px;margin-top:6px}
+.sfoot{display:flex;gap:10px;justify-content:flex-end;padding:18px 0 30px;margin-top:20px;border-top:1px solid var(--line)}
+.sfoot .pri,.sfoot .pri:hover{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;padding:9px 18px}.sfoot .pri:hover{filter:brightness(1.12)}
+@media(max-width:700px){.sbox{padding:0 14px}.f{grid-template-columns:1fr;gap:2px}.f .l label{padding-top:0}.stabs{gap:20px}}
 @media(max-width:600px){header{padding:10px 12px;gap:6px}h1{font-size:18px}header .lbl{display:none}header button{padding:7px 11px;font-size:16px}main{padding:12px 12px 50px}.stat .v{font-size:26px}}a.lo{color:var(--dim);font-size:13px;text-decoration:none;padding:7px 4px}
 .po{position:relative;flex:none;width:76px;height:114px}
 .po img,.ph{width:100%;height:100%;border-radius:8px;object-fit:cover;display:block;background:var(--line);box-shadow:0 4px 12px #0007}
@@ -816,8 +853,8 @@ h2.sec{font-size:20px;font-weight:700;margin:24px 0 12px;display:flex;align-item
 <div class="filters"><select id="sort"><option value="new">Newest request</option><option value="ready">Oldest ready</option><option value="size">Biggest size</option></select><select id="type"><option value="">Movies + TV</option><option value="movie">Movies</option><option value="tv">TV</option></select>
 <input id="q" placeholder="Search title…" style="flex:1;min-width:140px"><label class="hp"><input type="checkbox" id="hp"> Hide not available yet</label></div>
 <div id="sum"></div><div id="list"></div></main>
-<div id="sp"><div class="sbox"><div class="shead"><h2>⚙ Settings</h2><button id="sx">✕</button></div>
-<div class="sbody" id="sf">Loading…</div><div class="sfoot"><button id="sc">Cancel</button><button class="pri" id="ss">Save</button></div></div></div>
+<div id="sp"><div class="sbox"><div class="stop"><div class="stabs" id="stabs"></div><button id="sx">✕ Close</button></div>
+<div id="sf">Loading…</div><div class="sfoot"><button id="sc">Cancel</button><button class="pri" id="ss">Save Changes</button></div></div></div>
 <script>
 const CATS={all:"All",requester_not:"Requester didn't watch",nobody:"Nobody watched",others_only:"Only others watched",requester_watched:"Requester watched",pending:"Not available yet",nudge:"Due for a nudge",cleanup:"Cleanup candidates"};
 const fmtB=b=>{if(!b)return"";const u=["B","KB","MB","GB","TB"];let i=0;while(b>=1024&&i<4){b/=1024;i++}return b.toFixed(i>=3?1:0)+" "+u[i]};
@@ -935,19 +972,26 @@ $("rf").onclick=async()=>{await fetch("api/refresh",{method:"POST"});setTimeout(
 $("te").onclick=async()=>{const to=prompt("Send a sample nudge email to:");if(!to)return;const r=await fetch("api/test-email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({to})});const j=await r.json();alert(j.ok?"Sent! Check "+to:"Failed: "+j.error)};
 $("hp").checked=hidePending;$("hp").onchange=()=>{hidePending=$("hp").checked;try{localStorage.setItem("rw_hidepending",hidePending?"1":"0")}catch(e){}render()};
 $("type").onchange=render;$("sort").onchange=render;
-let SET=[],RESET=new Set();
+let SET=[],RESET=new Set(),STAB="";
+const SDESC={"Watching":"How RequestWatch decides that something was watched.","Email nudges":"Reminder emails for requests that are ready but still unwatched.","Cleanup":"When unwatched titles turn into cleanup candidates. Nothing is ever deleted from here.","Email server":"The mail account that nudge emails are sent from.","Connections":"Where RequestWatch reads requests, watch history and file sizes."};
+const cap=s=>String(s).replace(/\b[a-z]/g,c=>c.toUpperCase());
 function drawSettings(errs){
- errs=errs||{};let html="",sec="";
- for(const f of SET){
-  if(f.section!==sec){sec=f.section;html+=`<h3>${esc(sec)}</h3>`}
-  const err=errs[f.key]?`<div class="e">${esc(errs[f.key])}</div>`:"";
-  const def=f.type!=="secret"&&f.overridden&&!RESET.has(f.key)?`<div class="h">Changed here (container setting: ${esc(f.type==="bool"?(f.default?"on":"off"):(f.default===""?"empty":f.default))})<a data-r="${f.key}">Reset</a></div>`:"";
-  if(f.type==="bool")html+=`<div class="f b"><label for="s_${f.key}">${esc(f.label)}${def}</label><label class="sw"><input type="checkbox" id="s_${f.key}" ${f.value?"checked":""}><span></span></label></div>${err}`;
-  else if(f.type==="secret")html+=`<div class="f"><label for="s_${f.key}">${esc(f.label)}</label><input type="password" id="s_${f.key}" autocomplete="new-password" placeholder="${f.is_set?"•••••••• saved (leave blank to keep)":"not set"}">${err}</div>`;
-  else html+=`<div class="f"><label for="s_${f.key}">${esc(f.label)}</label><input type="${f.type==="int"?"number":"text"}" id="s_${f.key}" value="${esc(f.value)}" ${f.min!=null?`min="${f.min}" max="${f.max}"`:""}>${def}${err}</div>`;
- }
- if(errs._)html=`<div class="err">${esc(errs._)}</div>`+html;
+ errs=errs||{};const secs=[...new Set(SET.map(f=>f.section))],bad=SET.find(f=>errs[f.key]);
+ if(bad)STAB=bad.section;if(!secs.includes(STAB))STAB=secs[0]||"";
+ $("stabs").innerHTML=secs.map(s=>`<button class="stab ${s===STAB?"on":""}" data-s="${esc(s)}">${esc(cap(s))}</button>`).join("");
+ let html=errs._?`<div class="err" style="margin-top:18px">${esc(errs._)}</div>`:"";
+ for(const s of secs){
+  html+=`<div class="ssec ${s===STAB?"on":""}" data-s="${esc(s)}"><h3>${esc(cap(s))} Settings</h3><p>${esc(SDESC[s]||"")}</p>`;
+  for(const f of SET.filter(x=>x.section===s)){
+   const err=errs[f.key]?`<div class="e">${esc(errs[f.key])}</div>`:"";
+   const def=f.type!=="secret"&&f.overridden&&!RESET.has(f.key)?`<div class="h">Changed here (container setting: ${esc(f.type==="bool"?(f.default?"on":"off"):(f.default===""?"empty":f.default))})<a data-r="${f.key}">Reset</a></div>`:"";
+   const ctl=f.type==="bool"?`<input type="checkbox" id="s_${f.key}" ${f.value?"checked":""}>`
+    :f.type==="secret"?`<input type="password" id="s_${f.key}" autocomplete="new-password" placeholder="${f.is_set?"•••••••• saved (leave blank to keep)":"not set"}">`
+    :`<input type="${f.type==="int"?"number":"text"}" id="s_${f.key}" value="${esc(f.value)}" ${f.min!=null?`min="${f.min}" max="${f.max}"`:""}>`;
+   html+=`<div class="f ${f.type==="bool"?"b":""}"><div class="l"><label for="s_${f.key}">${esc(f.label)}</label>${f.desc?`<small>${esc(f.desc)}</small>`:""}</div><div>${ctl}${def}${err}</div></div>`}
+  html+=`</div>`}
  $("sf").innerHTML=html;
+ $("stabs").querySelectorAll(".stab").forEach(b=>b.onclick=()=>{STAB=b.dataset.s;document.querySelectorAll("#stabs .stab,#sf .ssec").forEach(e=>e.classList.toggle("on",e.dataset.s===STAB));$("sp").scrollTop=0});
  $("sf").querySelectorAll("a[data-r]").forEach(a=>a.onclick=()=>{const f=SET.find(x=>x.key===a.dataset.r);RESET.add(f.key);f.value=f.default;f.overridden=false;drawSettings()});
 }
 async function openSettings(){
@@ -956,7 +1000,6 @@ async function openSettings(){
 }
 function closeSettings(){$("sp").classList.remove("on");document.body.style.overflow=""}
 $("st").onclick=openSettings;$("sx").onclick=closeSettings;$("sc").onclick=closeSettings;
-$("sp").onclick=e=>{if(e.target===$("sp"))closeSettings()};
 $("ss").onclick=async()=>{
  const values={};
  for(const f of SET){const el=$("s_"+f.key);if(!el)continue;
@@ -967,7 +1010,7 @@ $("ss").onclick=async()=>{
  try{const r=await fetch("api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({values,reset:[...RESET].filter(k=>!(k in values))})});
   if(authFail(r))return;const j=await r.json();
   if(j.ok){closeSettings();setTimeout(load,800)}else drawSettings(j.errors)}
- finally{$("ss").disabled=false;$("ss").textContent="Save"}
+ finally{$("ss").disabled=false;$("ss").textContent="Save Changes"}
 };$("q").oninput=render;load();
 </script></body></html>"""
 
